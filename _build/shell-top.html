@@ -3,6 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#F4EFE3">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kubu salikšana">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>Kubu salikšana — 2×2 · 3×3 · Pyraminx (Iesācējs / Pro)</title>
 <style>
   :root {
@@ -285,6 +293,26 @@
     .topbar, nav.steps { position: static; }
     .done-row { display: none; }
   }
+
+  /* ---------- Stage 1: back arrow, wake lock, visible h1 ---------- */
+  h1.g2-eyebrow, h1.g3-eyebrow, h1.gpy-eyebrow, h1.g2p-eyebrow, h1.g3p-eyebrow, h1.gpp-eyebrow {
+    font-family: 'Segoe UI', Arial, sans-serif; font-stretch: normal; line-height: 1.6; margin: 0;
+  }
+  .tb-back {
+    flex: 0 0 auto; min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 22px; line-height: 1; cursor: pointer; color: var(--ink);
+    border: 2px solid var(--ink); background: var(--card); border-radius: 9px; box-shadow: 3px 3px 0 rgba(33,30,25,.85);
+  }
+  .tb-back[hidden] { display: none; }
+  .tb-back:focus-visible, .tb-wake:focus-visible { outline: 3px solid var(--cb); outline-offset: 2px; }
+  .tb-wake { margin-left: auto; min-height: 36px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .tb-wake[hidden] { display: none; }
+  .tb-wake[aria-pressed="true"] { background: #FFF3B0; }
+  .gp-tips, .g2p-tips, .gpp-tips { margin: 14px 0; }
+  @media (max-width: 560px) {
+    .tb-back { min-width: 40px; min-height: 40px; font-size: 20px; box-shadow: 2px 2px 0 rgba(33,30,25,.85); border-radius: 8px; }
+    .tb-wake { min-height: 32px; padding: 3px 7px; }
+  }
 </style>
 </head>
 <body data-cube="a3" data-level="beginner">
@@ -292,17 +320,19 @@
 <div class="topbar" id="topbar">
   <div class="wrap">
     <div class="tb-row">
+      <button type="button" class="tb-back" id="tb-back" aria-label="Atpakaļ" title="Atpakaļ" hidden>←</button>
       <span class="tb-brand">Kubi</span>
       <div class="tb-group" role="tablist" aria-label="Kuba izvēle">
-        <button class="tabbtn cubebtn" data-cube="a2" type="button">2×2</button>
-        <button class="tabbtn cubebtn" data-cube="a3" type="button">3×3</button>
-        <button class="tabbtn cubebtn" data-cube="py" type="button">Pyraminx</button>
+        <button aria-pressed="false" class="tabbtn cubebtn" data-cube="a2" type="button">2×2</button>
+        <button aria-pressed="false" class="tabbtn cubebtn" data-cube="a3" type="button">3×3</button>
+        <button aria-pressed="false" class="tabbtn cubebtn" data-cube="py" type="button">Pyraminx</button>
       </div>
       <span class="tb-sep" aria-hidden="true"></span>
       <div class="tb-group" role="tablist" aria-label="Līmeņa izvēle">
-        <button class="tabbtn lvlbtn" data-level="beginner" type="button"><span class="long">Iesācējs</span><span class="short">Iesāc.</span></button>
-        <button class="tabbtn lvlbtn lvl-pro" data-level="pro" type="button"><span class="long">Pro</span><span class="short">Pro</span></button>
+        <button aria-pressed="false" class="tabbtn lvlbtn" data-level="beginner" type="button"><span class="long">Iesācējs</span><span class="short">Iesāc.</span></button>
+        <button aria-pressed="false" class="tabbtn lvlbtn lvl-pro" data-level="pro" type="button"><span class="long">Pro</span><span class="short">Pro</span></button>
       </div>
+      <button type="button" class="tabbtn tb-wake" id="tb-wake" aria-pressed="false" aria-label="Ekrāns nomodā" title="Neļaut ekrānam nodzist, kamēr turi kubu" hidden><span aria-hidden="true">💡</span><span class="long">Ekrāns nomodā</span><span class="short">Nomodā</span></button>
     </div>
   </div>
 </div>

@@ -72,7 +72,7 @@ def done(step, text):
 
 
 def heading(eyebrow):
-    return ('<div class="gp-heading"><p class="gp-eyebrow">%s</p>'
+    return ('<div class="gp-heading"><h1 class="gp-eyebrow">%s</h1>'
             '<p class="gp-location" data-gp-location aria-live="polite">Pirms sākuma</p></div>' % eyebrow)
 
 
@@ -452,7 +452,14 @@ def build_2x2():
     p.append(page('algs', 'Visi algoritmi un avoti', '''
 <p>Ātrā uzziņa bez skaidrojumiem: tie paši algoritmi, kas soļu lapās.</p>
 ''' + cheat([('Ortega OLL', [(d['n'], d['alg']) for d in pc.OLL2]), ('PBL', [(d['d'], d['alg']) for d in pc.PBL])] + cll_cheat) +
-        progress('Tavs progress:') + sources(SOURCES), 'cheat-pro'))
+        progress('Tavs progress:') +
+        '<details class="gp-tips"><summary>Padomi un biežākās kļūdas</summary><ul>'
+        '<li><strong>Negriez visu kubu algoritma laikā.</strong> Priekšpusei jāpaliek priekšā no sākuma līdz beigām. Starp algoritmiem kubu grozīt drīkst – tā Tu izvēlies pareizo priekšpusi.</li>'
+        "<li><strong>Nejauc R ar R'.</strong> Ja algoritms «neiet», visbiežāk vainīgs sajaukts virziens.</li>"
+        "<li><strong>Iesācēju 3. solī (stūri vietās)</strong> lieto iesācēju lapā parādīto secību <code>L' U R' D2 R U' R' D2 R2</code> ar vienādo krāsu pāri aizmugurē.</li>"
+        '<li><strong>Vispirms Ortega, tikai tad CLL.</strong> CLL dod ātrumu, bet prasa 42 algoritmus – nav vērts, kamēr Ortega vēl nav automātiska.</li>'
+        '</ul></details>' +
+        sources(SOURCES), 'cheat-pro'))
     return {'eyebrow': '2×2 · Pro · Ortega un CLL', 'steps': 4, 'letters': 'R L U D F B y', 'pages': p,
             'nav': ('2×2 Pro navigācija', '2×2 Pro palīdzība un soļi')}
 
@@ -554,7 +561,14 @@ def build_pyraminx():
 <p>Ātrā uzziņa bez skaidrojumiem: tie paši algoritmi, kas soļu lapās.</p>
 ''' + cheat([('L4E', [(pc.PYRA_BY_ID[c]['name'], pc.PYRA_BY_ID[c]['alg']) for c in L4E]),
              ('Oka ELL', [(pc.PYRA_BY_ID[c]['name'], pc.PYRA_BY_ID[c]['alg']) for c in ELL])]) +
-        progress('Tavs progress:') + sources(SOURCES), 'cheat-pro'))
+        progress('Tavs progress:') +
+        '<details class="gp-tips"><summary>Padomi un biežākās kļūdas</summary><ul>'
+        '<li><strong>Nejauc lielos ar mazajiem burtiem.</strong> U (liels) griež visu slāni; u (mazs) – tikai galu. Tā ir kļūda nr. 1.</li>'
+        '<li><strong>Gali ir vienkārši.</strong> Neuztraucies par tiem risināšanas laikā – saliec tos pašās beigās ar aci.</li>'
+        '<li><strong>Viss ir malās.</strong> Pyraminx ir 6 malu puzle. Ja saproti malu pārvietošanu, Tu proti visu.</li>'
+        "<li><strong>Nav «2» griezienu.</strong> Katrai virsotnei ir tikai 3 stāvokļi, tāpēc <code>U U</code> = <code>U'</code>.</li>"
+        '</ul></details>' +
+        sources(SOURCES), 'cheat-pro'))
     return {'eyebrow': 'Pyraminx · Pro · L4E un Oka', 'steps': 3, 'letters': 'U L R B u l', 'pages': p,
             'nav': ('Pyraminx Pro navigācija', 'Pyraminx Pro palīdzība un soļi')}
 

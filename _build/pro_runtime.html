@@ -386,6 +386,13 @@
       var target = pageNodes.filter(function (p) { return p.id === id; })[0];
       if (target) navigate(target.getAttribute('data-gp-page'), true);
     }
+    root.cubeGuide = {
+      page: function () { return current; },
+      show: function (page) { navigate(page, false); },
+      dialogOpen: function () { return dialog.open; },
+      closeDialog: function () { if (dialog.open) dialog.close(); },
+      dialogEl: dialog
+    };
     root.classList.add('gp-ready');
     navigate(current, false);
     refreshLearned();

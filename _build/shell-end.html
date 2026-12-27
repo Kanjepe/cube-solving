@@ -333,6 +333,8 @@
     document.body.setAttribute('data-level', state.level);
     cubeBtns.forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-cube') === state.cube); });
     lvlBtns.forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-level') === state.level); });
+    cubeBtns.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-cube') === state.cube ? 'true' : 'false'); });
+    lvlBtns.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-level') === state.level ? 'true' : 'false'); });
     try { localStorage.setItem(SKEY, JSON.stringify(state)); } catch (e) {}
     if (scroll) window.scrollTo(0, 0);
   }
@@ -351,6 +353,283 @@
   }
   setTbh();
   window.addEventListener('resize', setTbh);
+
+  /* ---- Stage 1: pārlūka vēsture, URL sinhronizācija, Atpakaļ bultiņa ---- */
+  var GUIDES = [
+    { cube: 'a2', level: 'beginner', sel: '.guide2', attr: 'data-g2-page' },
+    { cube: 'a2', level: 'pro', sel: '.guide2pro', attr: 'data-g2p-page' },
+    { cube: 'a3', level: 'beginner', sel: '.guide3', attr: 'data-g3-page' },
+    { cube: 'a3', level: 'pro', sel: '.guide3pro', attr: 'data-g3p-page' },
+    { cube: 'py', level: 'beginner', sel: '.guidepy', attr: 'data-gpy-page' },
+    { cube: 'py', level: 'pro', sel: '.guidepypro', attr: 'data-gpp-page' }
+  ];
+  var CUBES = ['a2', 'a3', 'py'];
+  GUIDES.forEach(function (g) {
+    g.root = document.querySelector(g.sel);
+    g.routes = {};
+    g.byPage = {};
+    if (!g.root) return;
+    Array.prototype.forEach.call(g.root.querySelectorAll('[' + g.attr + ']'), function (node) {
+      var page = node.getAttribute(g.attr);
+      var hash;
+      if (g.level === 'beginner') hash = g.cube + '-' + (/^\d+$/.test(page) ? 's' + page : page);
+      else hash = node.id;
+      if (!hash) return;
+      g.routes[hash] = page;
+      g.byPage[page] = hash;
+    });
+    if (g.level === 'beginner' && g.cube === 'a2') g.routes['a2-s4'] = '3'; /* veca 4 soļu saite */
+  });
+  function guideFor(cube, level) {
+    for (var i = 0; i < GUIDES.length; i++) if (GUIDES[i].cube === cube && GUIDES[i].level === level) return GUIDES[i];
+    return null;
+  }
+  function api(g) { return g && g.root && g.root.cubeGuide; }
+  function parseHash(hash) {
+    var id = String(hash || '').replace(/^#/, '');
+    if (!id) return null;
+    try { id = decodeURIComponent(id); } catch (e) {}
+    for (var i = 0; i < GUIDES.length; i++) {
+      var g = GUIDES[i];
+      if (Object.prototype.hasOwnProperty.call(g.routes, id)) return { cube: g.cube, level: g.level, page: g.routes[id] };
+      // Standalone saišu forma bez prefiksa (#s2, #cll) – tikai ja tā ir viennozīmīga.
+      var bare = id.replace(/^(a2|a3|py)-/, '');
+      if (bare !== id) continue;
+    }
+    var found = null;
+    for (var j = 0; j < GUIDES.length; j++) {
+      var gg = GUIDES[j];
+      var keys = Object.keys(gg.routes);
+      for (var k = 0; k < keys.length; k++) {
+        if (keys[k].replace(/^(a2|a3|py)-/, '') === id) {
+          if (found) return null;
+          found = { cube: gg.cube, level: gg.level, page: gg.routes[keys[k]] };
+        }
+      }
+    }
+    return found;
+  }
+  function hashFor(cube, level, page) {
+    var g = guideFor(cube, level);
+    return (g && g.byPage[page]) || (cube + '-intro');
+  }
+  function snapshot() {
+    var cube = document.body.getAttribute('data-cube');
+    var level = document.body.getAttribute('data-level');
+    if (CUBES.indexOf(cube) < 0) cube = 'a3';
+    if (level !== 'pro') level = 'beginner';
+    var a = api(guideFor(cube, level));
+    return { cube: cube, level: level, page: a ? a.page() : 'intro', dialog: a ? a.dialogOpen() : false };
+  }
+  function sameView(x, y) { return x.cube === y.cube && x.level === y.level && x.page === y.page; }
+  function same(x, y) { return sameView(x, y) && !!x.dialog === !!y.dialog; }
+  function setCubeLevel(cube, level) {
+    if (state.cube === cube && state.level === level) return;
+    state.cube = cube;
+    state.level = level;
+    apply(false);
+  }
+  function closeAllDialogs() {
+    GUIDES.forEach(function (g) { var a = api(g); if (a && a.dialogOpen()) a.closeDialog(); });
+  }
+  function applyView(v) {
+    setCubeLevel(v.cube, v.level);
+    var a = api(guideFor(v.cube, v.level));
+    if (a && a.page() !== v.page) a.show(v.page);
+    if (!v.dialog) closeAllDialogs();
+  }
+  var baseUrl = location.pathname + location.search;
+  function urlFor(entry) {
+    if (entry.depth === 0 && entry.page === 'intro' && !entry.dialog) return baseUrl;
+    return baseUrl + '#' + hashFor(entry.cube, entry.level, entry.page);
+  }
+  function entryOf(v, depth) {
+    return { cs: 1, cube: v.cube, level: v.level, page: v.page, dialog: !!v.dialog, depth: depth };
+  }
+  var backBtn = document.getElementById('tb-back');
+  function syncBackButton() {
+    var st = history.state;
+    var depth = st && st.cs ? st.depth : 0;
+    if (backBtn) backBtn.hidden = !(depth > 0);
+  }
+  function syncPressed() {
+    cubeBtns.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-cube') === document.body.getAttribute('data-cube') ? 'true' : 'false'); });
+    lvlBtns.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-level') === document.body.getAttribute('data-level') ? 'true' : 'false'); });
+  }
+  var busy = false;
+  var pendingBack = false;
+
+  function initHistory() {
+    if (!window.history || !history.pushState) return;
+    var target = parseHash(location.hash);
+    var cur = snapshot();
+    var view = target || cur;
+    setCubeLevel(view.cube, view.level);
+    var home = { cube: view.cube, level: view.level, page: 'intro', dialog: false };
+    if (view.page === 'intro') {
+      applyView(home);
+      history.replaceState(entryOf(home, 0), '', target ? baseUrl + '#' + hashFor(home.cube, home.level, 'intro') : baseUrl);
+    } else {
+      applyView(home);
+      history.replaceState(entryOf(home, 0), '', baseUrl);
+      applyView({ cube: view.cube, level: view.level, page: view.page, dialog: false });
+      history.pushState(entryOf(view, 1), '', baseUrl + '#' + hashFor(view.cube, view.level, view.page));
+    }
+    syncBackButton();
+    syncPressed();
+  }
+
+  function reconcile() {
+    if (busy) return;
+    var st = history.state;
+    if (!st || !st.cs) return;
+    var now = snapshot();
+    if (same(now, st)) { syncPressed(); return; }
+    if (pendingBack) return;
+    if (!sameView(now, st)) {
+      var next = entryOf({ cube: now.cube, level: now.level, page: now.page, dialog: false }, st.dialog ? st.depth : st.depth + 1);
+      if (st.dialog) history.replaceState(next, '', urlFor(next));
+      else history.pushState(next, '', urlFor(next));
+      if (now.dialog) {
+        var d = entryOf(now, next.depth + 1);
+        history.pushState(d, '', urlFor(d));
+      }
+    } else if (st.dialog && !now.dialog) {
+      // Dialogs aizvērts ar pogu vai Escape, lapa nemainījās: noņemam dialoga ierakstu.
+      pendingBack = true;
+      history.back();
+      return;
+    } else if (now.dialog && !st.dialog) {
+      var dd = entryOf(now, st.depth + 1);
+      history.pushState(dd, '', urlFor(dd));
+    }
+    syncBackButton();
+    syncPressed();
+  }
+  function scheduleReconcile() { setTimeout(reconcile, 0); }
+
+  // Burbuļošanas fāzē ceļveža paša klikšķa apstrāde jau ir notikusi, tāpēc URL
+  // atjaunojas uzreiz (sinhroni), un pārlāde nekad nenoķer novecojušu hash.
+  document.addEventListener('click', reconcile);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setTimeout(reconcile, 0); }, true);
+  GUIDES.forEach(function (g) {
+    var a = api(g);
+    if (a && a.dialogEl) a.dialogEl.addEventListener('close', reconcile);
+  });
+
+  window.addEventListener('popstate', function (e) {
+    var st = e.state;
+    pendingBack = false;
+    if (!st || !st.cs) return;
+    busy = true;
+    applyView(st);
+    // Ja hash nomainījās, pārlūks izsauc hashchange; vecie ceļvežu handleri tad tikai atkārto to pašu lapu.
+    var url = urlFor(st);
+    if (location.pathname + location.search + location.hash !== url) history.replaceState(st, '', url);
+    busy = false;
+    syncBackButton();
+    syncPressed();
+    window.scrollTo(0, 0);
+  });
+
+  // Rokas hash maiņa (piem., ielīmēta saite tajā pašā cilnē) – pārslēdz kubu un līmeni.
+  window.addEventListener('hashchange', function () {
+    if (busy) return;
+    var t = parseHash(location.hash);
+    if (!t) return;
+    var now = snapshot();
+    if (now.cube === t.cube && now.level === t.level && now.page === t.page) return;
+    busy = true;
+    applyView({ cube: t.cube, level: t.level, page: t.page, dialog: false });
+    busy = false;
+    var st = history.state;
+    var tv = { cube: t.cube, level: t.level, page: t.page, dialog: false };
+    if (st && st.cs) history.replaceState(entryOf(tv, st.depth), '', location.href);
+    else {
+      // Hash mainīts no ārpuses (saite tajā pašā cilnē): pārlūks izveidoja ierakstu bez mūsu stāvokļa.
+      // Zem tā jau ir iepriekšējais lapas ieraksts, tāpēc «Atpakaļ» paliek lietotnē.
+      history.replaceState(entryOf(tv, 1), '', location.href);
+      syncBackButton();
+    }
+    syncBackButton();
+    syncPressed();
+  });
+
+  if (backBtn) backBtn.addEventListener('click', function () { history.back(); });
+
+  initHistory();
+
+  /* ---- SVG diagrammu pieejamība ---- */
+  function labelDiagrams() {
+    Array.prototype.forEach.call(document.querySelectorAll('svg'), function (svg) {
+      if (svg.hasAttribute('aria-label') || svg.hasAttribute('aria-labelledby')) {
+        if (!svg.hasAttribute('role') && svg.getAttribute('aria-hidden') !== 'true') svg.setAttribute('role', 'img');
+        return;
+      }
+      if (svg.getAttribute('aria-hidden') === 'true') { svg.removeAttribute('role'); return; }
+      var fig = svg.closest('figure');
+      var cap = fig && fig.querySelector('figcaption');
+      if (cap && cap.textContent.trim()) {
+        svg.setAttribute('aria-hidden', 'true');
+        svg.removeAttribute('role');
+        return;
+      }
+      var label = '';
+      var cell = svg.closest('.notcell');
+      if (cell) {
+        var nm = cell.querySelector('.nname');
+        if (nm) label = 'Gājiens ' + nm.textContent.trim();
+      }
+      if (!label) {
+        var card = svg.closest('[data-g2p-case], [data-g3p-case], [data-gpp-case]');
+        var nameEl = card && card.querySelector('.g2p-case-name, .g3p-case-name, .gpp-case-name');
+        if (nameEl && nameEl.textContent.trim()) label = 'Gadījums: ' + nameEl.textContent.trim();
+      }
+      if (!label && svg.closest('[data-g2p-drill-figure], [data-g3p-drill-figure], [data-gpp-drill-figure]')) label = 'Treniņa gadījuma diagramma';
+      if (!label) label = 'Kuba diagramma';
+      svg.setAttribute('role', 'img');
+      svg.setAttribute('aria-label', label);
+    });
+  }
+  labelDiagrams();
+  var labelTimer = null;
+  new MutationObserver(function () {
+    if (labelTimer) return;
+    labelTimer = setTimeout(function () { labelTimer = null; labelDiagrams(); }, 30);
+  }).observe(document.body, { childList: true, subtree: true });
+
+  /* ---- Ekrāna nomodā turēšana (Screen Wake Lock) ---- */
+  var wakeBtn = document.getElementById('tb-wake');
+  if (wakeBtn && 'wakeLock' in navigator) {
+    var wakeWanted = false;
+    var wakeLock = null;
+    var setWakeUi = function () {
+      wakeBtn.setAttribute('aria-pressed', wakeWanted ? 'true' : 'false');
+      wakeBtn.setAttribute('aria-label', wakeWanted ? 'Ekrāns nomodā: ieslēgts' : 'Ekrāns nomodā');
+    };
+    var acquire = function () {
+      if (!wakeWanted || wakeLock || document.visibilityState !== 'visible') return;
+      navigator.wakeLock.request('screen').then(function (lock) {
+        wakeLock = lock;
+        lock.addEventListener('release', function () { wakeLock = null; });
+      }).catch(function () { wakeWanted = false; setWakeUi(); });
+    };
+    wakeBtn.hidden = false;
+    wakeBtn.addEventListener('click', function () {
+      wakeWanted = !wakeWanted;
+      if (wakeWanted) acquire();
+      else if (wakeLock) { var l = wakeLock; wakeLock = null; l.release().catch(function () {}); }
+      setWakeUi();
+    });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') acquire(); });
+  }
+
+  /* ---- Service worker: īsts bezsaistes režīms ---- */
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
 })();
 </script>
 </body>

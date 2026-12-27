@@ -6,6 +6,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#F4EFE3">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kubu salikšana">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>Kubu salikšana — 2×2 · 3×3 · Pyraminx (Iesācējs / Pro)</title>
 <style>
   :root {
@@ -288,6 +296,26 @@
     .topbar, nav.steps { position: static; }
     .done-row { display: none; }
   }
+
+  /* ---------- Stage 1: back arrow, wake lock, visible h1 ---------- */
+  h1.g2-eyebrow, h1.g3-eyebrow, h1.gpy-eyebrow, h1.g2p-eyebrow, h1.g3p-eyebrow, h1.gpp-eyebrow {
+    font-family: 'Segoe UI', Arial, sans-serif; font-stretch: normal; line-height: 1.6; margin: 0;
+  }
+  .tb-back {
+    flex: 0 0 auto; min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 22px; line-height: 1; cursor: pointer; color: var(--ink);
+    border: 2px solid var(--ink); background: var(--card); border-radius: 9px; box-shadow: 3px 3px 0 rgba(33,30,25,.85);
+  }
+  .tb-back[hidden] { display: none; }
+  .tb-back:focus-visible, .tb-wake:focus-visible { outline: 3px solid var(--cb); outline-offset: 2px; }
+  .tb-wake { margin-left: auto; min-height: 36px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .tb-wake[hidden] { display: none; }
+  .tb-wake[aria-pressed="true"] { background: #FFF3B0; }
+  .gp-tips, .g2p-tips, .gpp-tips { margin: 14px 0; }
+  @media (max-width: 560px) {
+    .tb-back { min-width: 40px; min-height: 40px; font-size: 20px; box-shadow: 2px 2px 0 rgba(33,30,25,.85); border-radius: 8px; }
+    .tb-wake { min-height: 32px; padding: 3px 7px; }
+  }
 </style>
 </head>
 <body data-cube="a3" data-level="beginner">
@@ -295,17 +323,19 @@
 <div class="topbar" id="topbar">
   <div class="wrap">
     <div class="tb-row">
+      <button type="button" class="tb-back" id="tb-back" aria-label="Atpakaļ" title="Atpakaļ" hidden>←</button>
       <span class="tb-brand">Kubi</span>
       <div class="tb-group" role="tablist" aria-label="Kuba izvēle">
-        <button class="tabbtn cubebtn" data-cube="a2" type="button">2×2</button>
-        <button class="tabbtn cubebtn" data-cube="a3" type="button">3×3</button>
-        <button class="tabbtn cubebtn" data-cube="py" type="button">Pyraminx</button>
+        <button aria-pressed="false" class="tabbtn cubebtn" data-cube="a2" type="button">2×2</button>
+        <button aria-pressed="false" class="tabbtn cubebtn" data-cube="a3" type="button">3×3</button>
+        <button aria-pressed="false" class="tabbtn cubebtn" data-cube="py" type="button">Pyraminx</button>
       </div>
       <span class="tb-sep" aria-hidden="true"></span>
       <div class="tb-group" role="tablist" aria-label="Līmeņa izvēle">
-        <button class="tabbtn lvlbtn" data-level="beginner" type="button"><span class="long">Iesācējs</span><span class="short">Iesāc.</span></button>
-        <button class="tabbtn lvlbtn lvl-pro" data-level="pro" type="button"><span class="long">Pro</span><span class="short">Pro</span></button>
+        <button aria-pressed="false" class="tabbtn lvlbtn" data-level="beginner" type="button"><span class="long">Iesācējs</span><span class="short">Iesāc.</span></button>
+        <button aria-pressed="false" class="tabbtn lvlbtn lvl-pro" data-level="pro" type="button"><span class="long">Pro</span><span class="short">Pro</span></button>
       </div>
+      <button type="button" class="tabbtn tb-wake" id="tb-wake" aria-pressed="false" aria-label="Ekrāns nomodā" title="Neļaut ekrānam nodzist, kamēr turi kubu" hidden><span aria-hidden="true">💡</span><span class="long">Ekrāns nomodā</span><span class="short">Nomodā</span></button>
     </div>
   </div>
 </div>
@@ -457,7 +487,7 @@
 <div class="mode mode-beginner">
 <div class="guide2">
   <div class="g2-heading">
-    <p class="g2-eyebrow">2×2 · Iesācējs</p>
+    <h1 class="g2-eyebrow">2×2 · Iesācējs</h1>
     <p class="g2-location" data-g2-location aria-live="polite">Pirms sākuma</p>
   </div>
 
@@ -862,6 +892,13 @@
       var match = location.hash.match(/^#(?:a2-)?s([1-4])$/);
       if (match && document.body.classList.contains('g2-active')) navigate(match[1] === '4' ? '3' : match[1], true);
     }
+    root.cubeGuide = {
+      page: function () { return current; },
+      show: function (page) { navigate(page, false); },
+      dialogOpen: function () { return dialog.open; },
+      closeDialog: function () { if (dialog.open) dialog.close(); },
+      dialogEl: dialog
+    };
     root.classList.add('g2-ready');
     navigate(current, false);
     renderPractice();
@@ -878,7 +915,7 @@
 <div class="mode mode-pro">
 <!-- Generated by _build/pro_blocks.py from _build/pro_cases.py; edit those and rerun, do not edit this block by hand. -->
 <div class="guide2pro" data-g2p-cube="a2" data-g2p-key="cube2-pro-v1" data-g2p-steps="4" data-g2p-letters="R L U D F B y">
-<div class="g2p-heading"><p class="g2p-eyebrow">2×2 · Pro · Ortega un CLL</p><p class="g2p-location" data-g2p-location aria-live="polite">Pirms sākuma</p></div>
+<div class="g2p-heading"><h1 class="g2p-eyebrow">2×2 · Pro · Ortega un CLL</h1><p class="g2p-location" data-g2p-location aria-live="polite">Pirms sākuma</p></div>
 <section class="g2p-page" data-g2p-page="intro" data-g2p-title="Ortega – ātrā 2×2 metode" id="a2-ortega">
 <h2 tabindex="-1">Ortega – ātrā 2×2 metode</h2>
 
@@ -975,7 +1012,7 @@
 <h2 tabindex="-1">Visi algoritmi un avoti</h2>
 
 <p>Ātrā uzziņa bez skaidrojumiem: tie paši algoritmi, kas soļu lapās.</p>
-<h3>Ortega OLL</h3><div class="g2p-cheat"><div class="g2p-cheat-row"><span class="g2p-cheat-name">Sune</span><p class="alg" data-alg="R U R' U R U2 R'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">Antisune</span><p class="alg" data-alg="R U2 R' U' R U' R'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">Pi</span><p class="alg" data-alg="F R U R' U' R U R' U' F'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">H</span><p class="alg" data-alg="R2 U2 R U2 R2"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">U</span><p class="alg" data-alg="F R U R' U' F'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">T</span><p class="alg" data-alg="R U R' U' R' F R F'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">L</span><p class="alg" data-alg="F R U' R' U' R U R' F'"></p></div></div><h3>PBL</h3><div class="g2p-cheat"><div class="g2p-cheat-row"><span class="g2p-cheat-name">Blakus maiņa augšā, apakša gatava</span><p class="alg" data-alg="R U R' U' R' F R2 U' R' U' R U R' F'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">Diagonāle augšā, apakša gatava</span><p class="alg" data-alg="F R U' R' U' R U R' F' R U R' U' R' F R F'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">Blakus + blakus</span><p class="alg" data-alg="R2 U' R2 U2 F2 U' R2"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">Diagonāle + diagonāle</span><p class="alg" data-alg="R2 F2 R2"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">Blakus augšā + diagonāle apakšā</span><p class="alg" data-alg="R U' R F2 R' U R'"></p></div></div><h3>Sune – 1 dzeltena augšā</h3><div class="g2p-cheat"><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL Sune 1</span><p class="alg" data-alg="L' U2 L U2 L F' L' F"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL Sune 2</span><p class="alg" data-alg="R U R' U' R' F R F' R U R' U R U2 R'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL Sune 3</span><p class="alg" data-alg="R U' R' F R' F' R"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL Sune 4</span><p class="alg" data-alg="F R' F' R U2 R U2 R'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL Sune 5</span><p class="alg" data-alg="y2 R U R' U R' F R F' R U2 R'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL Sune 6</span><p class="alg" data-alg="R U R' U R U2 R'"></p></div></div><h3>Antisune – 1 dzeltena augšā</h3><div class="g2p-cheat"><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL Antisune 1</span><p class="alg" data-alg="y R U2 R' U' R U' R'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL Antisune 2</span><p class="alg" data-alg="R U2 R' F R' F' R U' R U' R'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL Antisune 3</span><p class="alg" data-alg="y2 F' L F L' U2 L' U2 L"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL Antisune 4</span><p class="alg" data-alg="y2 R' F R F' R U R'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL Antisune 5</span><p class="alg" data-alg="y2 R U2 R' U2 R' F R F'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL Antisune 6</span><p class="alg" data-alg="y' R U2 R' U' R U' R' F R' F' R U R U' R' U'"></p></div></div><h3>U – 2 dzeltenas blakus</h3><div class="g2p-cheat"><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL U 1</span><p class="alg" data-alg="y' F R U R' U' F'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL U 2</span><p class="alg" data-alg="R' U' R2 U R' U2 R U2 R' U R'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL U 3</span><p class="alg" data-alg="y2 F R U R' U2 F' R U' R' F"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL U 4</span><p class="alg" data-alg="y' F R' F' R U' R U' R' U2 R U' R'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL U 5</span><p class="alg" data-alg="R U' R2 F R F' R U R' U' R U R'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL U 6</span><p class="alg" data-alg="R' U R' F R F' R U2 R' U R"></p></div></div><h3>T – 2 dzeltenas blakus</h3><div class="g2p-cheat"><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL T 1</span><p class="alg" data-alg="y' R U R' U' R' F R F'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL T 2</span><p class="alg" data-alg="y L' U' L U L F' L' F"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL T 3</span><p class="alg" data-alg="F U' R U2 R' U' F2 R U R'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL T 4</span><p class="alg" data-alg="R' U R U2 R2 F' R U' R' F2 R2"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL T 5</span><p class="alg" data-alg="y2 F R U R' U' R U' R' U' R U R' F'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL T 6</span><p class="alg" data-alg="R' U R U2 R2 F R F' R"></p></div></div><h3>L – 2 dzeltenas pa diagonāli</h3><div class="g2p-cheat"><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL L 1</span><p class="alg" data-alg="y R U2 R' F' R U2 R' U R' F2 R"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL L 2</span><p class="alg" data-alg="y2 R U2 R2 F2 R U R' F2 R F'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL L 3</span><p class="alg" data-alg="y2 R' U R' U2 R U' R' U R U' R2"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL L 4</span><p class="alg" data-alg="y R U2 R2 F R F' R U2 R'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL L 5</span><p class="alg" data-alg="y F R' F' R U R U' R'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL L 6</span><p class="alg" data-alg="y2 F' R U R' U' R' F R"></p></div></div><h3>Pi – 0 dzeltenu augšā</h3><div class="g2p-cheat"><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL Pi 1</span><p class="alg" data-alg="y F R' F' R U2 R U' R' U R U2 R'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL Pi 2</span><p class="alg" data-alg="R U2 R' U' R U R' U2 R' F R F'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL Pi 3</span><p class="alg" data-alg="y F R2 U' R2 U R2 U R2 F'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL Pi 4</span><p class="alg" data-alg="y2 R' F R F' R U' R' U' R U' R'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL Pi 5</span><p class="alg" data-alg="y' R' U' R' F R F' R U' R' U2 R"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL Pi 6</span><p class="alg" data-alg="F R U R' U' R U R' U' F'"></p></div></div><h3>H – 0 dzeltenu augšā</h3><div class="g2p-cheat"><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL H 1</span><p class="alg" data-alg="F R2 U' R2 U' R2 U R2 F'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL H 2</span><p class="alg" data-alg="R U R' U R U R' F R' F' R"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL H 3</span><p class="alg" data-alg="y F R U R' U' R U R' U' R U R' U' F'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL H 4</span><p class="alg" data-alg="y R2 U2 R' U2 R2"></p></div></div><h3>Augša jau dzeltena</h3><div class="g2p-cheat"><div class="g2p-cheat-row"><span class="g2p-cheat-name">Augša gatava – blakus maiņa (T perm)</span><p class="alg" data-alg="R U R' U' R' F R2 U' R' U' R U R' F'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">Augša gatava – diagonāle (Y perm)</span><p class="alg" data-alg="F R U' R' U' R U R' F' R U R' U' R' F R F'"></p></div></div><div class="g2p-progress"><strong>Tavs progress:</strong> <span data-g2p-total>0 no 0</span><div class="g2p-bar"><span data-g2p-total-bar></span></div></div><h3>Avoti</h3><p>Visi algoritmi ir šajā lapā un pārbaudīti simulatorā. Saites ir papildu lasīšanai, video un pirkstu trikiem.</p><ul class="g2p-sources"><li><a href="https://cubingcheatsheet.com/algs2x.html" rel="noopener">cubingcheatsheet.com – 2×2</a> – Ortega OLL un PBL vienā lapā</li><li><a href="https://speedcubedb.com/a/2x2/CLL" rel="noopener">speedcubedb.com – CLL</a> – visi 42 CLL ar alternatīvām; no šejienes ņemts šis saraksts</li><li><a href="https://jperm.net/algs/2x2/cll" rel="noopener">jperm.net – CLL</a> – CLL ar video</li><li><a href="https://www.speedsolving.com/wiki/index.php/Ortega_Method" rel="noopener">speedsolving.com wiki – Ortega</a> – metodes apraksts</li></ul>
+<h3>Ortega OLL</h3><div class="g2p-cheat"><div class="g2p-cheat-row"><span class="g2p-cheat-name">Sune</span><p class="alg" data-alg="R U R' U R U2 R'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">Antisune</span><p class="alg" data-alg="R U2 R' U' R U' R'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">Pi</span><p class="alg" data-alg="F R U R' U' R U R' U' F'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">H</span><p class="alg" data-alg="R2 U2 R U2 R2"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">U</span><p class="alg" data-alg="F R U R' U' F'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">T</span><p class="alg" data-alg="R U R' U' R' F R F'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">L</span><p class="alg" data-alg="F R U' R' U' R U R' F'"></p></div></div><h3>PBL</h3><div class="g2p-cheat"><div class="g2p-cheat-row"><span class="g2p-cheat-name">Blakus maiņa augšā, apakša gatava</span><p class="alg" data-alg="R U R' U' R' F R2 U' R' U' R U R' F'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">Diagonāle augšā, apakša gatava</span><p class="alg" data-alg="F R U' R' U' R U R' F' R U R' U' R' F R F'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">Blakus + blakus</span><p class="alg" data-alg="R2 U' R2 U2 F2 U' R2"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">Diagonāle + diagonāle</span><p class="alg" data-alg="R2 F2 R2"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">Blakus augšā + diagonāle apakšā</span><p class="alg" data-alg="R U' R F2 R' U R'"></p></div></div><h3>Sune – 1 dzeltena augšā</h3><div class="g2p-cheat"><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL Sune 1</span><p class="alg" data-alg="L' U2 L U2 L F' L' F"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL Sune 2</span><p class="alg" data-alg="R U R' U' R' F R F' R U R' U R U2 R'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL Sune 3</span><p class="alg" data-alg="R U' R' F R' F' R"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL Sune 4</span><p class="alg" data-alg="F R' F' R U2 R U2 R'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL Sune 5</span><p class="alg" data-alg="y2 R U R' U R' F R F' R U2 R'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL Sune 6</span><p class="alg" data-alg="R U R' U R U2 R'"></p></div></div><h3>Antisune – 1 dzeltena augšā</h3><div class="g2p-cheat"><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL Antisune 1</span><p class="alg" data-alg="y R U2 R' U' R U' R'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL Antisune 2</span><p class="alg" data-alg="R U2 R' F R' F' R U' R U' R'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL Antisune 3</span><p class="alg" data-alg="y2 F' L F L' U2 L' U2 L"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL Antisune 4</span><p class="alg" data-alg="y2 R' F R F' R U R'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL Antisune 5</span><p class="alg" data-alg="y2 R U2 R' U2 R' F R F'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL Antisune 6</span><p class="alg" data-alg="y' R U2 R' U' R U' R' F R' F' R U R U' R' U'"></p></div></div><h3>U – 2 dzeltenas blakus</h3><div class="g2p-cheat"><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL U 1</span><p class="alg" data-alg="y' F R U R' U' F'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL U 2</span><p class="alg" data-alg="R' U' R2 U R' U2 R U2 R' U R'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL U 3</span><p class="alg" data-alg="y2 F R U R' U2 F' R U' R' F"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL U 4</span><p class="alg" data-alg="y' F R' F' R U' R U' R' U2 R U' R'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL U 5</span><p class="alg" data-alg="R U' R2 F R F' R U R' U' R U R'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL U 6</span><p class="alg" data-alg="R' U R' F R F' R U2 R' U R"></p></div></div><h3>T – 2 dzeltenas blakus</h3><div class="g2p-cheat"><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL T 1</span><p class="alg" data-alg="y' R U R' U' R' F R F'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL T 2</span><p class="alg" data-alg="y L' U' L U L F' L' F"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL T 3</span><p class="alg" data-alg="F U' R U2 R' U' F2 R U R'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL T 4</span><p class="alg" data-alg="R' U R U2 R2 F' R U' R' F2 R2"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL T 5</span><p class="alg" data-alg="y2 F R U R' U' R U' R' U' R U R' F'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL T 6</span><p class="alg" data-alg="R' U R U2 R2 F R F' R"></p></div></div><h3>L – 2 dzeltenas pa diagonāli</h3><div class="g2p-cheat"><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL L 1</span><p class="alg" data-alg="y R U2 R' F' R U2 R' U R' F2 R"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL L 2</span><p class="alg" data-alg="y2 R U2 R2 F2 R U R' F2 R F'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL L 3</span><p class="alg" data-alg="y2 R' U R' U2 R U' R' U R U' R2"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL L 4</span><p class="alg" data-alg="y R U2 R2 F R F' R U2 R'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL L 5</span><p class="alg" data-alg="y F R' F' R U R U' R'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL L 6</span><p class="alg" data-alg="y2 F' R U R' U' R' F R"></p></div></div><h3>Pi – 0 dzeltenu augšā</h3><div class="g2p-cheat"><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL Pi 1</span><p class="alg" data-alg="y F R' F' R U2 R U' R' U R U2 R'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL Pi 2</span><p class="alg" data-alg="R U2 R' U' R U R' U2 R' F R F'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL Pi 3</span><p class="alg" data-alg="y F R2 U' R2 U R2 U R2 F'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL Pi 4</span><p class="alg" data-alg="y2 R' F R F' R U' R' U' R U' R'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL Pi 5</span><p class="alg" data-alg="y' R' U' R' F R F' R U' R' U2 R"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL Pi 6</span><p class="alg" data-alg="F R U R' U' R U R' U' F'"></p></div></div><h3>H – 0 dzeltenu augšā</h3><div class="g2p-cheat"><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL H 1</span><p class="alg" data-alg="F R2 U' R2 U' R2 U R2 F'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL H 2</span><p class="alg" data-alg="R U R' U R U R' F R' F' R"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL H 3</span><p class="alg" data-alg="y F R U R' U' R U R' U' R U R' U' F'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">CLL H 4</span><p class="alg" data-alg="y R2 U2 R' U2 R2"></p></div></div><h3>Augša jau dzeltena</h3><div class="g2p-cheat"><div class="g2p-cheat-row"><span class="g2p-cheat-name">Augša gatava – blakus maiņa (T perm)</span><p class="alg" data-alg="R U R' U' R' F R2 U' R' U' R U R' F'"></p></div><div class="g2p-cheat-row"><span class="g2p-cheat-name">Augša gatava – diagonāle (Y perm)</span><p class="alg" data-alg="F R U' R' U' R U R' F' R U R' U' R' F R F'"></p></div></div><div class="g2p-progress"><strong>Tavs progress:</strong> <span data-g2p-total>0 no 0</span><div class="g2p-bar"><span data-g2p-total-bar></span></div></div><details class="g2p-tips"><summary>Padomi un biežākās kļūdas</summary><ul><li><strong>Negriez visu kubu algoritma laikā.</strong> Priekšpusei jāpaliek priekšā no sākuma līdz beigām. Starp algoritmiem kubu grozīt drīkst – tā Tu izvēlies pareizo priekšpusi.</li><li><strong>Nejauc R ar R'.</strong> Ja algoritms «neiet», visbiežāk vainīgs sajaukts virziens.</li><li><strong>Iesācēju 3. solī (stūri vietās)</strong> lieto iesācēju lapā parādīto secību <code>L' U R' D2 R U' R' D2 R2</code> ar vienādo krāsu pāri aizmugurē.</li><li><strong>Vispirms Ortega, tikai tad CLL.</strong> CLL dod ātrumu, bet prasa 42 algoritmus – nav vērts, kamēr Ortega vēl nav automātiska.</li></ul></details><h3>Avoti</h3><p>Visi algoritmi ir šajā lapā un pārbaudīti simulatorā. Saites ir papildu lasīšanai, video un pirkstu trikiem.</p><ul class="g2p-sources"><li><a href="https://cubingcheatsheet.com/algs2x.html" rel="noopener">cubingcheatsheet.com – 2×2</a> – Ortega OLL un PBL vienā lapā</li><li><a href="https://speedcubedb.com/a/2x2/CLL" rel="noopener">speedcubedb.com – CLL</a> – visi 42 CLL ar alternatīvām; no šejienes ņemts šis saraksts</li><li><a href="https://jperm.net/algs/2x2/cll" rel="noopener">jperm.net – CLL</a> – CLL ar video</li><li><a href="https://www.speedsolving.com/wiki/index.php/Ortega_Method" rel="noopener">speedsolving.com wiki – Ortega</a> – metodes apraksts</li></ul>
 </section>
 <nav class="g2p-bottom" aria-label="2×2 Pro navigācija"><button type="button" data-g2p-prev>← Atpakaļ</button><button type="button" data-g2p-menu>Soļi ☰</button><button type="button" class="g2p-primary" data-g2p-next>Tālāk →</button></nav>
 <dialog class="g2p-dialog" data-g2p-dialog aria-label="2×2 Pro palīdzība un soļi"><div class="g2p-dialog-top"><strong data-g2p-dialog-title></strong><button type="button" data-g2p-close aria-label="Aizvērt">Aizvērt ×</button></div><div data-g2p-dialog-content></div></dialog>
@@ -1367,6 +1404,13 @@
       var target = pageNodes.filter(function (p) { return p.id === id; })[0];
       if (target) navigate(target.getAttribute('data-g2p-page'), true);
     }
+    root.cubeGuide = {
+      page: function () { return current; },
+      show: function (page) { navigate(page, false); },
+      dialogOpen: function () { return dialog.open; },
+      closeDialog: function () { if (dialog.open) dialog.close(); },
+      dialogEl: dialog
+    };
     root.classList.add('g2p-ready');
     navigate(current, false);
     refreshLearned();
@@ -1380,63 +1424,6 @@
 </script>
 </div>
 </div><!-- /mode-pro -->
-
-<!-- ============ KOPSAVILKUMS (kopīgs abiem režīmiem) ============ -->
-<section id="a2-cheat">
-  <h2>Kopsavilkums — visi algoritmi <span class="rule"></span></h2>
-
-  <h3>1. metode — iesācēju</h3>
-  <div class="cheat-wrap">
-    <table class="cheat">
-      <tr><th>Solis</th><th>Kad lietot</th><th>Algoritms</th></tr>
-      <tr><td>1. Pirmais slānis</td><td>Balts stūris virs savas vietas, priekšā pa labi</td>
-        <td><span class="alg small" data-alg="R U R' U'"></span></td></tr>
-      <tr><td>2. Augšas orientācija</td><td>Neorientētais stūris augšā priekšā pa labi; pabeidz pilnus 4 gājienu ciklus, starp stūriem tikai U; priekšpusi nemaini</td>
-        <td><span class="alg small" data-alg="R' D' R D"></span></td></tr>
-      <tr><td>3A. Blakus stūri</td><td>Viens sāns pareizs → turi to pa kreisi; beigās izlīdzini ar U</td>
-        <td><span class="alg tiny" data-alg="R U R' U' R' F R2 U' R' U' R U R' F'"></span></td></tr>
-      <tr><td>3B. Pretēji stūri</td><td>Augšējās sānu rindās nav vienādas krāsas pāra; beigās izlīdzini ar U pret apakšu</td>
-        <td><span class="alg small" data-alg="R U' R' U' F2 U' R U R' D R2"></span></td></tr>
-    </table>
-  </div>
-
-  <h3>2. metode — Ortega (pro)</h3>
-  <div class="cheat-wrap">
-    <table class="cheat pro">
-      <tr><th>Solis</th><th>Gadījums</th><th>Algoritms</th></tr>
-      <tr><td>1. Viena puse</td><td>Jebkura krāsa vienā pusē</td><td><em>ar aci, bez algoritma</em></td></tr>
-      <tr><td>2. OLL — Sune</td><td>1 dzeltena augšā</td><td><span class="alg small" data-alg="R U R' U R U2 R'"></span></td></tr>
-      <tr><td>2. OLL — Antisune</td><td>1 dzeltena augšā (otrs virziens)</td><td><span class="alg small" data-alg="R U2 R' U' R U' R'"></span></td></tr>
-      <tr><td>2. OLL — Pi</td><td>0 dzeltenas augšā</td><td><span class="alg small" data-alg="F R U R' U' R U R' U' F'"></span></td></tr>
-      <tr><td>2. OLL — H</td><td>0 dzeltenas augšā</td><td><span class="alg small" data-alg="R2 U2 R U2 R2"></span></td></tr>
-      <tr><td>2. OLL — U</td><td>2 dzeltenas augšā</td><td><span class="alg small" data-alg="F R U R' U' F'"></span></td></tr>
-      <tr><td>2. OLL — T</td><td>2 dzeltenas augšā</td><td><span class="alg small" data-alg="R U R' U' R' F R F'"></span></td></tr>
-      <tr><td>2. OLL — L</td><td>2 dzeltenas augšā</td><td><span class="alg small" data-alg="F R U' R' U' R U R' F'"></span></td></tr>
-      <tr><td>3. PBL — blakus+blakus</td><td>Abi slāņi: blakus maiņa</td><td><span class="alg small" data-alg="R2 U' R2 U2 F2 U' R2"></span></td></tr>
-      <tr><td>3. PBL — diag+diag</td><td>Abi slāņi: diagonāle</td><td><span class="alg small" data-alg="R2 F2 R2"></span></td></tr>
-      <tr><td>3. PBL — blakus+diag</td><td>Viens blakus, otrs diagonāle</td><td><span class="alg small" data-alg="R U' R F2 R' U R'"></span></td></tr>
-      <tr><td>3. PBL — blakus+gatavs</td><td>Viens slānis gatavs, otrs blakus</td><td><span class="alg tiny" data-alg="R U R' U' R' F R2 U' R' U' R U R' F'"></span></td></tr>
-      <tr><td>3. PBL — diag+gatavs</td><td>Viens slānis gatavs, otrs diagonāle</td><td><span class="alg tiny" data-alg="F R U' R' U' R U R' F' R U R' U' R' F R F'"></span></td></tr>
-    </table>
-  </div>
-</section>
-
-<!-- ============ PADOMI ============ -->
-<section id="a2-padomi">
-  <h2>Padomi un biežākās kļūdas <span class="rule"></span></h2>
-  <div class="card">
-    <ul>
-      <li><strong>Negriez visu kubu algoritma laikā.</strong> Priekšpusei jāpaliek priekšā no sākuma līdz beigām.
-        Toties <strong>starp</strong> algoritmiem kubu grozīt drīkst — tieši tā tu izvēlies pareizo priekšpusi.</li>
-      <li><strong>Nejauc R ar R'.</strong> Ja algoritms «neiet», visbiežāk vainīgs sajaukts virziens.</li>
-      <li><strong>2×2 nav centru</strong> — krāsu «pusi» nosaka paši stūri. Tāpēc pirmajā solī tu pats izvēlies, ar ko sākt.</li>
-      <li><strong>2. solī neizbīsties</strong> — kubs pa vidu izskatās sajaukts, bet, kad augša ir vienā krāsā, viss saliksies.</li>
-      <li><strong>Gribi ātrāk?</strong> Sāc ar iesācēju metodi, tad pārej uz <strong>Ortega</strong> — tā ir īsāka (nav jāsaliek pilns pirmais slānis)
-        un lielākā daļa algoritmu tev jau pazīstami.</li>
-      <li><strong>Vispirms Ortega, tikai tad CLL.</strong> CLL dod ātrumu, bet prasa 42 algoritmus — nav vērts, kamēr Ortega vēl nav automātiska.</li>
-    </ul>
-  </div>
-</section>
 
 
 </div>
@@ -1526,7 +1513,7 @@
 <div class="mode mode-beginner">
 <div class="guide3">
   <div class="g3-heading">
-    <p class="g3-eyebrow">3×3 · Iesācējs</p>
+    <h1 class="g3-eyebrow">3×3 · Iesācējs</h1>
     <p class="g3-location" data-g3-location aria-live="polite">Pirms sākuma</p>
   </div>
 
@@ -1940,6 +1927,13 @@
       var match = location.hash.match(/^#(?:a3-)?s([1-7])$/);
       if (match && document.body.classList.contains('g3-active')) navigate(match[1], true);
     }
+    root.cubeGuide = {
+      page: function () { return current; },
+      show: function (page) { navigate(page, false); },
+      dialogOpen: function () { return dialog.open; },
+      closeDialog: function () { if (dialog.open) dialog.close(); },
+      dialogEl: dialog
+    };
     root.classList.add('g3-ready');
     navigate(current, false);
     renderPractice();
@@ -1957,7 +1951,7 @@
 <div class="mode mode-pro">
 <!-- Generated by _build/pro_blocks.py from _build/pro_cases.py; edit those and rerun, do not edit this block by hand. -->
 <div class="guide3pro" data-g3p-cube="a3" data-g3p-key="cube3-pro-v1" data-g3p-steps="4" data-g3p-letters="R L U D F B r M S E x y z">
-<div class="g3p-heading"><p class="g3p-eyebrow">3×3 · Pro · CFOP</p><p class="g3p-location" data-g3p-location aria-live="polite">Pirms sākuma</p></div>
+<div class="g3p-heading"><h1 class="g3p-eyebrow">3×3 · Pro · CFOP</h1><p class="g3p-location" data-g3p-location aria-live="polite">Pirms sākuma</p></div>
 <section class="g3p-page" data-g3p-page="intro" data-g3p-title="CFOP – ātrsalicēju metode" id="a3-cfop">
 <h2 tabindex="-1">CFOP – ātrsalicēju metode</h2>
 
@@ -2485,6 +2479,13 @@
       var target = pageNodes.filter(function (p) { return p.id === id; })[0];
       if (target) navigate(target.getAttribute('data-g3p-page'), true);
     }
+    root.cubeGuide = {
+      page: function () { return current; },
+      show: function (page) { navigate(page, false); },
+      dialogOpen: function () { return dialog.open; },
+      closeDialog: function () { if (dialog.open) dialog.close(); },
+      dialogEl: dialog
+    };
     root.classList.add('g3p-ready');
     navigate(current, false);
     refreshLearned();
@@ -2579,7 +2580,7 @@
 <!-- ==================== 1. METODE — IESĀCĒJU ==================== -->
 <div class="mode mode-beginner">
 <div class="guidepy">
-  <div class="gpy-heading"><p class="gpy-eyebrow">Pyraminx · Iesācējs</p><p class="gpy-location" data-gpy-location aria-live="polite">Pirms sākuma</p></div>
+  <div class="gpy-heading"><h1 class="gpy-eyebrow">Pyraminx · Iesācējs</h1><p class="gpy-location" data-gpy-location aria-live="polite">Pirms sākuma</p></div>
   <section class="gpy-page" data-gpy-page="intro">
     <h2 tabindex="-1">Saliec savu Pyraminx</h2>
     <p>Viena salikšana, trīs soļi: <strong>stūri un gali → zaļais slānis → pēdējās 3 malas</strong>. Metodi neatkārto katrai krāsai. Kad pēdējās malas sakārtotas, gatava ir visa piramīda.</p>
@@ -3013,6 +3014,13 @@
       var match = location.hash.match(/^#(?:py-)?s([1-3])$/);
       if (match && document.body.classList.contains('gpy-active')) navigate(match[1], true);
     }
+    root.cubeGuide = {
+      page: function () { return current; },
+      show: function (page) { navigate(page, false); },
+      dialogOpen: function () { return dialog.open; },
+      closeDialog: function () { if (dialog.open) dialog.close(); },
+      dialogEl: dialog
+    };
     root.classList.add('gpy-ready');
     navigate(current, false);
     renderPractice();
@@ -3030,7 +3038,7 @@
 <div class="mode mode-pro">
 <!-- Generated by _build/pro_blocks.py from _build/pro_cases.py; edit those and rerun, do not edit this block by hand. -->
 <div class="guidepypro" data-gpp-cube="py" data-gpp-key="pyraminx-pro-v1" data-gpp-steps="3" data-gpp-letters="U L R B u l">
-<div class="gpp-heading"><p class="gpp-eyebrow">Pyraminx · Pro · L4E un Oka</p><p class="gpp-location" data-gpp-location aria-live="polite">Pirms sākuma</p></div>
+<div class="gpp-heading"><h1 class="gpp-eyebrow">Pyraminx · Pro · L4E un Oka</h1><p class="gpp-location" data-gpp-location aria-live="polite">Pirms sākuma</p></div>
 <section class="gpp-page" data-gpp-page="intro" data-gpp-title="L4E un Oka – ātrās metodes" id="py-cfop">
 <h2 tabindex="-1">L4E un Oka – ātrās metodes</h2>
 
@@ -3126,7 +3134,7 @@
 <h2 tabindex="-1">Visi algoritmi un avoti</h2>
 
 <p>Ātrā uzziņa bez skaidrojumiem: tie paši algoritmi, kas soļu lapās.</p>
-<h3>L4E</h3><div class="gpp-cheat"><div class="gpp-cheat-row"><span class="gpp-cheat-name">Trīs malas pa apli: PK → PL</span><p class="alg" data-alg="R U R' U R U R'"></p></div><div class="gpp-cheat-row"><span class="gpp-cheat-name">Trīs malas pa apli: PK → AM</span><p class="alg" data-alg="R U' R' U' R U' R'"></p></div><div class="gpp-cheat-row"><span class="gpp-cheat-name">Divas malas apgrieztas savās vietās</span><p class="alg" data-alg="L R' L' R U' R U R'"></p></div><div class="gpp-cheat-row"><span class="gpp-cheat-name">Sledgehammer – ievietot no labās puses</span><p class="alg" data-alg="R' L R L'"></p></div><div class="gpp-cheat-row"><span class="gpp-cheat-name">Hedgeslammer – ievietot no kreisās puses</span><p class="alg" data-alg="L R' L' R"></p></div></div><h3>Oka ELL</h3><div class="gpp-cheat"><div class="gpp-cheat-row"><span class="gpp-cheat-name">Sledgehammer – ievietot no labās puses</span><p class="alg" data-alg="R' L R L'"></p></div><div class="gpp-cheat-row"><span class="gpp-cheat-name">Hedgeslammer – ievietot no kreisās puses</span><p class="alg" data-alg="L R' L' R"></p></div><div class="gpp-cheat-row"><span class="gpp-cheat-name">Trīs augšas malas pa apli (U perm)</span><p class="alg" data-alg="R' L R L U L U'"></p></div><div class="gpp-cheat-row"><span class="gpp-cheat-name">Trīs augšas malas pretējā virzienā</span><p class="alg" data-alg="L R' L' R' U' R' U"></p></div><div class="gpp-cheat-row"><span class="gpp-cheat-name">Divas malas apgrieztas savās vietās</span><p class="alg" data-alg="L R' L' R U' R U R'"></p></div></div><div class="gpp-progress"><strong>Tavs progress:</strong> <span data-gpp-total>0 no 0</span><div class="gpp-bar"><span data-gpp-total-bar></span></div></div><h3>Avoti</h3><p>Visi algoritmi ir šajā lapā un pārbaudīti simulatorā. Saites ir papildu lasīšanai, video un pirkstu trikiem.</p><ul class="gpp-sources"><li><a href="https://www.speedsolving.com/wiki/index.php/Pyraminx_algorithms" rel="noopener">speedsolving.com wiki – Pyraminx algorithms</a> – L4E un ELL algoritmi</li><li><a href="https://cubingapp.com/algorithms/Pyraminx-L4E" rel="noopener">cubingapp.com – Pyraminx L4E</a> – visi L4E gadījumi ar attēliem</li><li><a href="https://www.speedsolving.com/wiki/index.php/Oka_Method" rel="noopener">speedsolving.com – Oka</a> – Oka un radniecīgās metodes</li><li><a href="https://www.worldcubeassociation.org/regulations/#12e" rel="noopener">WCA notācija</a> – oficiālie Pyraminx apzīmējumi</li></ul>
+<h3>L4E</h3><div class="gpp-cheat"><div class="gpp-cheat-row"><span class="gpp-cheat-name">Trīs malas pa apli: PK → PL</span><p class="alg" data-alg="R U R' U R U R'"></p></div><div class="gpp-cheat-row"><span class="gpp-cheat-name">Trīs malas pa apli: PK → AM</span><p class="alg" data-alg="R U' R' U' R U' R'"></p></div><div class="gpp-cheat-row"><span class="gpp-cheat-name">Divas malas apgrieztas savās vietās</span><p class="alg" data-alg="L R' L' R U' R U R'"></p></div><div class="gpp-cheat-row"><span class="gpp-cheat-name">Sledgehammer – ievietot no labās puses</span><p class="alg" data-alg="R' L R L'"></p></div><div class="gpp-cheat-row"><span class="gpp-cheat-name">Hedgeslammer – ievietot no kreisās puses</span><p class="alg" data-alg="L R' L' R"></p></div></div><h3>Oka ELL</h3><div class="gpp-cheat"><div class="gpp-cheat-row"><span class="gpp-cheat-name">Sledgehammer – ievietot no labās puses</span><p class="alg" data-alg="R' L R L'"></p></div><div class="gpp-cheat-row"><span class="gpp-cheat-name">Hedgeslammer – ievietot no kreisās puses</span><p class="alg" data-alg="L R' L' R"></p></div><div class="gpp-cheat-row"><span class="gpp-cheat-name">Trīs augšas malas pa apli (U perm)</span><p class="alg" data-alg="R' L R L U L U'"></p></div><div class="gpp-cheat-row"><span class="gpp-cheat-name">Trīs augšas malas pretējā virzienā</span><p class="alg" data-alg="L R' L' R' U' R' U"></p></div><div class="gpp-cheat-row"><span class="gpp-cheat-name">Divas malas apgrieztas savās vietās</span><p class="alg" data-alg="L R' L' R U' R U R'"></p></div></div><div class="gpp-progress"><strong>Tavs progress:</strong> <span data-gpp-total>0 no 0</span><div class="gpp-bar"><span data-gpp-total-bar></span></div></div><details class="gpp-tips"><summary>Padomi un biežākās kļūdas</summary><ul><li><strong>Nejauc lielos ar mazajiem burtiem.</strong> U (liels) griež visu slāni; u (mazs) – tikai galu. Tā ir kļūda nr. 1.</li><li><strong>Gali ir vienkārši.</strong> Neuztraucies par tiem risināšanas laikā – saliec tos pašās beigās ar aci.</li><li><strong>Viss ir malās.</strong> Pyraminx ir 6 malu puzle. Ja saproti malu pārvietošanu, Tu proti visu.</li><li><strong>Nav «2» griezienu.</strong> Katrai virsotnei ir tikai 3 stāvokļi, tāpēc <code>U U</code> = <code>U'</code>.</li></ul></details><h3>Avoti</h3><p>Visi algoritmi ir šajā lapā un pārbaudīti simulatorā. Saites ir papildu lasīšanai, video un pirkstu trikiem.</p><ul class="gpp-sources"><li><a href="https://www.speedsolving.com/wiki/index.php/Pyraminx_algorithms" rel="noopener">speedsolving.com wiki – Pyraminx algorithms</a> – L4E un ELL algoritmi</li><li><a href="https://cubingapp.com/algorithms/Pyraminx-L4E" rel="noopener">cubingapp.com – Pyraminx L4E</a> – visi L4E gadījumi ar attēliem</li><li><a href="https://www.speedsolving.com/wiki/index.php/Oka_Method" rel="noopener">speedsolving.com – Oka</a> – Oka un radniecīgās metodes</li><li><a href="https://www.worldcubeassociation.org/regulations/#12e" rel="noopener">WCA notācija</a> – oficiālie Pyraminx apzīmējumi</li></ul>
 </section>
 <nav class="gpp-bottom" aria-label="Pyraminx Pro navigācija"><button type="button" data-gpp-prev>← Atpakaļ</button><button type="button" data-gpp-menu>Soļi ☰</button><button type="button" class="gpp-primary" data-gpp-next>Tālāk →</button></nav>
 <dialog class="gpp-dialog" data-gpp-dialog aria-label="Pyraminx Pro palīdzība un soļi"><div class="gpp-dialog-top"><strong data-gpp-dialog-title></strong><button type="button" data-gpp-close aria-label="Aizvērt">Aizvērt ×</button></div><div data-gpp-dialog-content></div></dialog>
@@ -3518,6 +3526,13 @@
       var target = pageNodes.filter(function (p) { return p.id === id; })[0];
       if (target) navigate(target.getAttribute('data-gpp-page'), true);
     }
+    root.cubeGuide = {
+      page: function () { return current; },
+      show: function (page) { navigate(page, false); },
+      dialogOpen: function () { return dialog.open; },
+      closeDialog: function () { if (dialog.open) dialog.close(); },
+      dialogEl: dialog
+    };
     root.classList.add('gpp-ready');
     navigate(current, false);
     refreshLearned();
@@ -3531,20 +3546,6 @@
 </script>
 </div>
 </div><!-- /mode-pro -->
-
-<!-- ============ PADOMI (kopīgi) ============ -->
-<section id="py-padomi">
-  <h2>Padomi un biežākās kļūdas <span class="rule"></span></h2>
-  <div class="card">
-    <ul>
-      <li><strong>Nejauc lielos ar mazajiem burtiem.</strong> U (liels) griež visu slāni; u (mazs) — tikai galu. Tā ir kļūda nr. 1.</li>
-      <li><strong>Gali ir triviāli.</strong> Neuztraucies par tiem risināšanas laikā — saliec pašās beigās ar aci.</li>
-      <li><strong>Viss ir malās.</strong> Pyraminx = 6 malu puzle. Ja saproti malu pārvietošanu, tu proti visu.</li>
-      <li><strong>Nav «2» griezienu.</strong> Katrai virsotnei ir tikai 3 stāvokļi (sākums + 2 pagriezieni) — <span class="alg tiny" style="display:inline-flex;vertical-align:middle" data-alg="U U"></span> = <span class="alg tiny" style="display:inline-flex;vertical-align:middle" data-alg="U'"></span>.</li>
-      <li><strong>Gribi ātrāk?</strong> No iesācēju metodes pāriej uz <strong>L4E intuitīvo</strong> — tie paši 3 algoritmi, bet mazāk griezienu.</li>
-    </ul>
-  </div>
-</section>
 
 
 </div>
@@ -3886,6 +3887,8 @@
     document.body.setAttribute('data-level', state.level);
     cubeBtns.forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-cube') === state.cube); });
     lvlBtns.forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-level') === state.level); });
+    cubeBtns.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-cube') === state.cube ? 'true' : 'false'); });
+    lvlBtns.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-level') === state.level ? 'true' : 'false'); });
     try { localStorage.setItem(SKEY, JSON.stringify(state)); } catch (e) {}
     if (scroll) window.scrollTo(0, 0);
   }
@@ -3904,6 +3907,283 @@
   }
   setTbh();
   window.addEventListener('resize', setTbh);
+
+  /* ---- Stage 1: pārlūka vēsture, URL sinhronizācija, Atpakaļ bultiņa ---- */
+  var GUIDES = [
+    { cube: 'a2', level: 'beginner', sel: '.guide2', attr: 'data-g2-page' },
+    { cube: 'a2', level: 'pro', sel: '.guide2pro', attr: 'data-g2p-page' },
+    { cube: 'a3', level: 'beginner', sel: '.guide3', attr: 'data-g3-page' },
+    { cube: 'a3', level: 'pro', sel: '.guide3pro', attr: 'data-g3p-page' },
+    { cube: 'py', level: 'beginner', sel: '.guidepy', attr: 'data-gpy-page' },
+    { cube: 'py', level: 'pro', sel: '.guidepypro', attr: 'data-gpp-page' }
+  ];
+  var CUBES = ['a2', 'a3', 'py'];
+  GUIDES.forEach(function (g) {
+    g.root = document.querySelector(g.sel);
+    g.routes = {};
+    g.byPage = {};
+    if (!g.root) return;
+    Array.prototype.forEach.call(g.root.querySelectorAll('[' + g.attr + ']'), function (node) {
+      var page = node.getAttribute(g.attr);
+      var hash;
+      if (g.level === 'beginner') hash = g.cube + '-' + (/^\d+$/.test(page) ? 's' + page : page);
+      else hash = node.id;
+      if (!hash) return;
+      g.routes[hash] = page;
+      g.byPage[page] = hash;
+    });
+    if (g.level === 'beginner' && g.cube === 'a2') g.routes['a2-s4'] = '3'; /* veca 4 soļu saite */
+  });
+  function guideFor(cube, level) {
+    for (var i = 0; i < GUIDES.length; i++) if (GUIDES[i].cube === cube && GUIDES[i].level === level) return GUIDES[i];
+    return null;
+  }
+  function api(g) { return g && g.root && g.root.cubeGuide; }
+  function parseHash(hash) {
+    var id = String(hash || '').replace(/^#/, '');
+    if (!id) return null;
+    try { id = decodeURIComponent(id); } catch (e) {}
+    for (var i = 0; i < GUIDES.length; i++) {
+      var g = GUIDES[i];
+      if (Object.prototype.hasOwnProperty.call(g.routes, id)) return { cube: g.cube, level: g.level, page: g.routes[id] };
+      // Standalone saišu forma bez prefiksa (#s2, #cll) – tikai ja tā ir viennozīmīga.
+      var bare = id.replace(/^(a2|a3|py)-/, '');
+      if (bare !== id) continue;
+    }
+    var found = null;
+    for (var j = 0; j < GUIDES.length; j++) {
+      var gg = GUIDES[j];
+      var keys = Object.keys(gg.routes);
+      for (var k = 0; k < keys.length; k++) {
+        if (keys[k].replace(/^(a2|a3|py)-/, '') === id) {
+          if (found) return null;
+          found = { cube: gg.cube, level: gg.level, page: gg.routes[keys[k]] };
+        }
+      }
+    }
+    return found;
+  }
+  function hashFor(cube, level, page) {
+    var g = guideFor(cube, level);
+    return (g && g.byPage[page]) || (cube + '-intro');
+  }
+  function snapshot() {
+    var cube = document.body.getAttribute('data-cube');
+    var level = document.body.getAttribute('data-level');
+    if (CUBES.indexOf(cube) < 0) cube = 'a3';
+    if (level !== 'pro') level = 'beginner';
+    var a = api(guideFor(cube, level));
+    return { cube: cube, level: level, page: a ? a.page() : 'intro', dialog: a ? a.dialogOpen() : false };
+  }
+  function sameView(x, y) { return x.cube === y.cube && x.level === y.level && x.page === y.page; }
+  function same(x, y) { return sameView(x, y) && !!x.dialog === !!y.dialog; }
+  function setCubeLevel(cube, level) {
+    if (state.cube === cube && state.level === level) return;
+    state.cube = cube;
+    state.level = level;
+    apply(false);
+  }
+  function closeAllDialogs() {
+    GUIDES.forEach(function (g) { var a = api(g); if (a && a.dialogOpen()) a.closeDialog(); });
+  }
+  function applyView(v) {
+    setCubeLevel(v.cube, v.level);
+    var a = api(guideFor(v.cube, v.level));
+    if (a && a.page() !== v.page) a.show(v.page);
+    if (!v.dialog) closeAllDialogs();
+  }
+  var baseUrl = location.pathname + location.search;
+  function urlFor(entry) {
+    if (entry.depth === 0 && entry.page === 'intro' && !entry.dialog) return baseUrl;
+    return baseUrl + '#' + hashFor(entry.cube, entry.level, entry.page);
+  }
+  function entryOf(v, depth) {
+    return { cs: 1, cube: v.cube, level: v.level, page: v.page, dialog: !!v.dialog, depth: depth };
+  }
+  var backBtn = document.getElementById('tb-back');
+  function syncBackButton() {
+    var st = history.state;
+    var depth = st && st.cs ? st.depth : 0;
+    if (backBtn) backBtn.hidden = !(depth > 0);
+  }
+  function syncPressed() {
+    cubeBtns.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-cube') === document.body.getAttribute('data-cube') ? 'true' : 'false'); });
+    lvlBtns.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-level') === document.body.getAttribute('data-level') ? 'true' : 'false'); });
+  }
+  var busy = false;
+  var pendingBack = false;
+
+  function initHistory() {
+    if (!window.history || !history.pushState) return;
+    var target = parseHash(location.hash);
+    var cur = snapshot();
+    var view = target || cur;
+    setCubeLevel(view.cube, view.level);
+    var home = { cube: view.cube, level: view.level, page: 'intro', dialog: false };
+    if (view.page === 'intro') {
+      applyView(home);
+      history.replaceState(entryOf(home, 0), '', target ? baseUrl + '#' + hashFor(home.cube, home.level, 'intro') : baseUrl);
+    } else {
+      applyView(home);
+      history.replaceState(entryOf(home, 0), '', baseUrl);
+      applyView({ cube: view.cube, level: view.level, page: view.page, dialog: false });
+      history.pushState(entryOf(view, 1), '', baseUrl + '#' + hashFor(view.cube, view.level, view.page));
+    }
+    syncBackButton();
+    syncPressed();
+  }
+
+  function reconcile() {
+    if (busy) return;
+    var st = history.state;
+    if (!st || !st.cs) return;
+    var now = snapshot();
+    if (same(now, st)) { syncPressed(); return; }
+    if (pendingBack) return;
+    if (!sameView(now, st)) {
+      var next = entryOf({ cube: now.cube, level: now.level, page: now.page, dialog: false }, st.dialog ? st.depth : st.depth + 1);
+      if (st.dialog) history.replaceState(next, '', urlFor(next));
+      else history.pushState(next, '', urlFor(next));
+      if (now.dialog) {
+        var d = entryOf(now, next.depth + 1);
+        history.pushState(d, '', urlFor(d));
+      }
+    } else if (st.dialog && !now.dialog) {
+      // Dialogs aizvērts ar pogu vai Escape, lapa nemainījās: noņemam dialoga ierakstu.
+      pendingBack = true;
+      history.back();
+      return;
+    } else if (now.dialog && !st.dialog) {
+      var dd = entryOf(now, st.depth + 1);
+      history.pushState(dd, '', urlFor(dd));
+    }
+    syncBackButton();
+    syncPressed();
+  }
+  function scheduleReconcile() { setTimeout(reconcile, 0); }
+
+  // Burbuļošanas fāzē ceļveža paša klikšķa apstrāde jau ir notikusi, tāpēc URL
+  // atjaunojas uzreiz (sinhroni), un pārlāde nekad nenoķer novecojušu hash.
+  document.addEventListener('click', reconcile);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setTimeout(reconcile, 0); }, true);
+  GUIDES.forEach(function (g) {
+    var a = api(g);
+    if (a && a.dialogEl) a.dialogEl.addEventListener('close', reconcile);
+  });
+
+  window.addEventListener('popstate', function (e) {
+    var st = e.state;
+    pendingBack = false;
+    if (!st || !st.cs) return;
+    busy = true;
+    applyView(st);
+    // Ja hash nomainījās, pārlūks izsauc hashchange; vecie ceļvežu handleri tad tikai atkārto to pašu lapu.
+    var url = urlFor(st);
+    if (location.pathname + location.search + location.hash !== url) history.replaceState(st, '', url);
+    busy = false;
+    syncBackButton();
+    syncPressed();
+    window.scrollTo(0, 0);
+  });
+
+  // Rokas hash maiņa (piem., ielīmēta saite tajā pašā cilnē) – pārslēdz kubu un līmeni.
+  window.addEventListener('hashchange', function () {
+    if (busy) return;
+    var t = parseHash(location.hash);
+    if (!t) return;
+    var now = snapshot();
+    if (now.cube === t.cube && now.level === t.level && now.page === t.page) return;
+    busy = true;
+    applyView({ cube: t.cube, level: t.level, page: t.page, dialog: false });
+    busy = false;
+    var st = history.state;
+    var tv = { cube: t.cube, level: t.level, page: t.page, dialog: false };
+    if (st && st.cs) history.replaceState(entryOf(tv, st.depth), '', location.href);
+    else {
+      // Hash mainīts no ārpuses (saite tajā pašā cilnē): pārlūks izveidoja ierakstu bez mūsu stāvokļa.
+      // Zem tā jau ir iepriekšējais lapas ieraksts, tāpēc «Atpakaļ» paliek lietotnē.
+      history.replaceState(entryOf(tv, 1), '', location.href);
+      syncBackButton();
+    }
+    syncBackButton();
+    syncPressed();
+  });
+
+  if (backBtn) backBtn.addEventListener('click', function () { history.back(); });
+
+  initHistory();
+
+  /* ---- SVG diagrammu pieejamība ---- */
+  function labelDiagrams() {
+    Array.prototype.forEach.call(document.querySelectorAll('svg'), function (svg) {
+      if (svg.hasAttribute('aria-label') || svg.hasAttribute('aria-labelledby')) {
+        if (!svg.hasAttribute('role') && svg.getAttribute('aria-hidden') !== 'true') svg.setAttribute('role', 'img');
+        return;
+      }
+      if (svg.getAttribute('aria-hidden') === 'true') { svg.removeAttribute('role'); return; }
+      var fig = svg.closest('figure');
+      var cap = fig && fig.querySelector('figcaption');
+      if (cap && cap.textContent.trim()) {
+        svg.setAttribute('aria-hidden', 'true');
+        svg.removeAttribute('role');
+        return;
+      }
+      var label = '';
+      var cell = svg.closest('.notcell');
+      if (cell) {
+        var nm = cell.querySelector('.nname');
+        if (nm) label = 'Gājiens ' + nm.textContent.trim();
+      }
+      if (!label) {
+        var card = svg.closest('[data-g2p-case], [data-g3p-case], [data-gpp-case]');
+        var nameEl = card && card.querySelector('.g2p-case-name, .g3p-case-name, .gpp-case-name');
+        if (nameEl && nameEl.textContent.trim()) label = 'Gadījums: ' + nameEl.textContent.trim();
+      }
+      if (!label && svg.closest('[data-g2p-drill-figure], [data-g3p-drill-figure], [data-gpp-drill-figure]')) label = 'Treniņa gadījuma diagramma';
+      if (!label) label = 'Kuba diagramma';
+      svg.setAttribute('role', 'img');
+      svg.setAttribute('aria-label', label);
+    });
+  }
+  labelDiagrams();
+  var labelTimer = null;
+  new MutationObserver(function () {
+    if (labelTimer) return;
+    labelTimer = setTimeout(function () { labelTimer = null; labelDiagrams(); }, 30);
+  }).observe(document.body, { childList: true, subtree: true });
+
+  /* ---- Ekrāna nomodā turēšana (Screen Wake Lock) ---- */
+  var wakeBtn = document.getElementById('tb-wake');
+  if (wakeBtn && 'wakeLock' in navigator) {
+    var wakeWanted = false;
+    var wakeLock = null;
+    var setWakeUi = function () {
+      wakeBtn.setAttribute('aria-pressed', wakeWanted ? 'true' : 'false');
+      wakeBtn.setAttribute('aria-label', wakeWanted ? 'Ekrāns nomodā: ieslēgts' : 'Ekrāns nomodā');
+    };
+    var acquire = function () {
+      if (!wakeWanted || wakeLock || document.visibilityState !== 'visible') return;
+      navigator.wakeLock.request('screen').then(function (lock) {
+        wakeLock = lock;
+        lock.addEventListener('release', function () { wakeLock = null; });
+      }).catch(function () { wakeWanted = false; setWakeUi(); });
+    };
+    wakeBtn.hidden = false;
+    wakeBtn.addEventListener('click', function () {
+      wakeWanted = !wakeWanted;
+      if (wakeWanted) acquire();
+      else if (wakeLock) { var l = wakeLock; wakeLock = null; l.release().catch(function () {}); }
+      setWakeUi();
+    });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') acquire(); });
+  }
+
+  /* ---- Service worker: īsts bezsaistes režīms ---- */
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
 })();
 </script>
 </body>
