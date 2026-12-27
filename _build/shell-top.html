@@ -305,14 +305,62 @@
   }
   .tb-back[hidden] { display: none; }
   .tb-back:focus-visible, .tb-wake:focus-visible { outline: 3px solid var(--cb); outline-offset: 2px; }
-  .tb-wake { margin-left: auto; min-height: 36px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .tb-wake { margin-left: auto; flex: 0 0 auto; width: 36px; height: 36px; min-width: 36px; min-height: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; font-size: 16px; line-height: 1; }
   .tb-wake[hidden] { display: none; }
-  .tb-wake[aria-pressed="true"] { background: #FFF3B0; }
+  .tb-wake[aria-pressed="true"] { background: #FFF3B0; border-color: #8A6A00; box-shadow: 0 0 0 3px rgba(255, 213, 0, .55); }
   .gp-tips, .g2p-tips, .gpp-tips { margin: 14px 0; }
   @media (max-width: 560px) {
     .tb-back { min-width: 40px; min-height: 40px; font-size: 20px; box-shadow: 2px 2px 0 rgba(33,30,25,.85); border-radius: 8px; }
-    .tb-wake { min-height: 32px; padding: 3px 7px; }
+    .tb-wake { width: 32px; height: 32px; min-width: 32px; min-height: 32px; padding: 0; font-size: 15px; }
+    .topbar .tb-row { flex-wrap: nowrap !important; }
   }
+
+  /* ---------- Stage 2 ---------- */
+  .s2-3d-open, .s2-progress-open, .s2-random-btn, .s2-filter-chip, .s2-filter-clear, .s2-visual-toggle,
+  .s2-timer-actions button, .s2-progress-actions button, .s2-3d-controls button, .s2-3d-close, .s2-progress-close {
+    font: inherit; cursor: pointer; border: 2px solid var(--ink); background: var(--card); color: var(--ink);
+    border-radius: 9px; padding: 6px 10px; min-height: 40px;
+  }
+  .s2-3d-open { display: inline-flex; margin: 6px 0 10px; font-weight: 650; }
+  .s2-progress-open { display: block; margin: 22px 0 8px; }
+  .s2-filter { position: sticky; top: var(--tbh, 52px); z-index: 20; display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+    background: var(--paper, #fff); padding: 8px 0; margin: 8px 0 10px; }
+  .s2-filter-q { flex: 1 1 160px; min-width: 0; min-height: 40px; border: 2px solid var(--ink); border-radius: 9px; padding: 6px 8px; font: inherit; }
+  .s2-filter-chip[aria-pressed="true"], .s2-visual-toggle[aria-pressed="true"] { background: #FFF3B0; }
+  .s2-filter-count { font-size: 14px; white-space: nowrap; }
+  .s2-3d, .s2-progress { border: 2.5px solid var(--ink); border-radius: 14px; padding: 12px; max-width: min(520px, calc(100vw - 16px)); width: 100%; color: var(--ink); }
+  .s2-3d::backdrop, .s2-progress::backdrop { background: rgba(33,30,25,.45); }
+  .s2-3d-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .s2-3d-canvas { display: block; width: 100%; height: min(52vw, 320px); touch-action: none; background: #F6F1E6; border: 2px solid var(--ink); border-radius: 12px; }
+  .s2-3d-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+  .s2-chip { border: 1.5px solid var(--ink); border-radius: 7px; padding: 2px 7px; font-weight: 700; background: #fff; }
+  .s2-chip.is-active { background: #FFE27A; outline: 2px solid var(--ink); }
+  .s2-chip.is-done { opacity: .55; }
+  .s2-3d-controls { display: flex; flex-wrap: wrap; gap: 6px; }
+  .s2-3d-hint, .s2-small { font-size: 14px; }
+  .s2-timer { margin-top: 18px; padding-top: 8px; border-top: 1px solid var(--line); }
+  .s2-timer-display { display: block; width: 100%; min-height: 88px; font-size: 48px; font-weight: 750; letter-spacing: .04em;
+    border: 2.5px solid var(--ink); border-radius: 14px; background: var(--card); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  .s2-timer-actions { display: flex; gap: 8px; margin-top: 8px; }
+  .s2-timer-stats { display: flex; flex-wrap: wrap; gap: 10px; }
+  .s2-progress-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  .s2-progress-msg.is-error { color: #9B1C1C; }
+  .s2-visual-toggle { margin: 8px 0; }
+  .s2-random { margin: 10px 0; }
+  /* Stage 2 topbar fit */
+  @media (max-width: 480px) {
+    body.g3-active .topbar .tb-row, body.g2-active .topbar .tb-row, body.g2p-active .topbar .tb-row, body.g3p-active .topbar .tb-row, body.gpy-active .topbar .tb-row, body.gpp-active .topbar .tb-row { gap: 4px !important; justify-content: flex-start !important; flex-wrap: nowrap !important; }
+    body.g3-active .topbar .tb-group, body.g2-active .topbar .tb-group, body.g2p-active .topbar .tb-group, body.g3p-active .topbar .tb-group, body.gpy-active .topbar .tb-group, body.gpp-active .topbar .tb-group { gap: 3px !important; }
+    body.g3-active .topbar .tabbtn, body.g2-active .topbar .tabbtn, body.g2p-active .topbar .tabbtn, body.g3p-active .topbar .tabbtn, body.gpy-active .topbar .tabbtn, body.gpp-active .topbar .tabbtn { padding-left: 4px !important; padding-right: 4px !important; }
+        body .topbar .tb-sep { display: none; }
+    body .topbar .wrap { padding-left: 8px !important; padding-right: 8px !important; }
+  }
+  @media (max-width: 340px) {
+    body .topbar .wrap { padding-left: 4px !important; padding-right: 4px !important; }
+        body.g3-active .topbar .tb-row, body.g2-active .topbar .tb-row, body.g2p-active .topbar .tb-row, body.g3p-active .topbar .tb-row, body.gpy-active .topbar .tb-row, body.gpp-active .topbar .tb-row { gap: 3px !important; }
+    body.g3-active .topbar .tabbtn, body.g2-active .topbar .tabbtn, body.g2p-active .topbar .tabbtn, body.g3p-active .topbar .tabbtn, body.gpy-active .topbar .tabbtn, body.gpp-active .topbar .tabbtn { padding-left: 3px !important; padding-right: 3px !important; font-size: 11.5px !important; letter-spacing: 0 !important; }
+      }
+  .alg, .alg button, .alg .mv { scroll-margin-top: 72px; scroll-margin-bottom: 88px; }
 </style>
 </head>
 <body data-cube="a3" data-level="beginner">
@@ -332,7 +380,7 @@
         <button aria-pressed="false" class="tabbtn lvlbtn" data-level="beginner" type="button"><span class="long">Iesācējs</span><span class="short">Iesāc.</span></button>
         <button aria-pressed="false" class="tabbtn lvlbtn lvl-pro" data-level="pro" type="button"><span class="long">Pro</span><span class="short">Pro</span></button>
       </div>
-      <button type="button" class="tabbtn tb-wake" id="tb-wake" aria-pressed="false" aria-label="Ekrāns nomodā" title="Neļaut ekrānam nodzist, kamēr turi kubu" hidden><span aria-hidden="true">💡</span><span class="long">Ekrāns nomodā</span><span class="short">Nomodā</span></button>
+      <button type="button" class="tabbtn tb-wake" id="tb-wake" aria-pressed="false" aria-label="Ekrāns nomodā" title="Ekrāns nomodā" hidden><span aria-hidden="true">💡</span></button>
     </div>
   </div>
 </div>

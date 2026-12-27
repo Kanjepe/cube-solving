@@ -1,6 +1,6 @@
 /* Kubu salikšana — bezsaistes kešs. Ja mainās čaulas faili, palielini versiju. */
 'use strict';
-var CACHE = 'cube-solving-v1';
+var CACHE = 'cube-solving-v2';
 var SHELL = [
   './',
   './cube-solving.html',

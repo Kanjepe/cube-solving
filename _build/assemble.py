@@ -88,6 +88,16 @@ panels.append('<div class="cubepanel" id="panel-py" data-n="3">\n' +
                    'Piramīdas puzle — vieglākā no trim. Slānis pa slānim vai L4E/Oka profesionāļiem.') +
               main_py + '\n</div>')
 
+
+def inject_stage2(shell_end):
+    scripts = ('<script>\n' + read(os.path.join(BUILD, 'stage2_engine.js')) +
+               '\n</script>\n<script>\n' + read(os.path.join(BUILD, 'stage2_view.js')) +
+               '\n</script>\n')
+    marker = '</body>'
+    if shell_end.count(marker) != 1:
+        raise SystemExit('body end marker count != 1')
+    return shell_end.replace(marker, scripts + marker, 1)
+
 GENERATED = ('<!-- GENERATED FILE - do not edit by hand.\n'
              '     Built by _build/assemble.py from _build/ fragments and the\n'
              '     three original guides. Edit those sources and rebuild. -->')
@@ -95,7 +105,7 @@ GENERATED = ('<!-- GENERATED FILE - do not edit by hand.\n'
 out = (read(os.path.join(BUILD, 'shell-top.html')).rstrip() + '\n\n' +
        '\n\n'.join(navs) + '\n\n' +
        '<main class="wrap">\n\n' + '\n\n'.join(panels) + '\n\n</main>\n\n' +
-       read(os.path.join(BUILD, 'shell-end.html')))
+       inject_stage2(read(os.path.join(BUILD, 'shell-end.html'))))
 
 if out.count('<!DOCTYPE html>') != 1:
     raise SystemExit('doctype anchor count != 1')

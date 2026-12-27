@@ -107,7 +107,7 @@ class TestPwaFiles(unittest.TestCase):
 
     def test_service_worker_precaches_shell(self):
         sw = read('sw.js')
-        self.assertIn("var CACHE = 'cube-solving-v1';", sw)
+        self.assertIn("var CACHE = 'cube-solving-v2';", sw)
         for asset in ('./', './cube-solving.html', './manifest.webmanifest', './favicon.ico',
                       './icon.svg', './icon-192.png', './icon-512.png'):
             self.assertIn("'%s'" % asset, sw)

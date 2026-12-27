@@ -419,7 +419,8 @@
     if (CUBES.indexOf(cube) < 0) cube = 'a3';
     if (level !== 'pro') level = 'beginner';
     var a = api(guideFor(cube, level));
-    return { cube: cube, level: level, page: a ? a.page() : 'intro', dialog: a ? a.dialogOpen() : false };
+    var overlay = window.CubeStage2Overlay && window.CubeStage2Overlay.isOpen();
+    return { cube: cube, level: level, page: a ? a.page() : 'intro', dialog: (a ? a.dialogOpen() : false) || !!overlay };
   }
   function sameView(x, y) { return x.cube === y.cube && x.level === y.level && x.page === y.page; }
   function same(x, y) { return sameView(x, y) && !!x.dialog === !!y.dialog; }
@@ -431,6 +432,7 @@
   }
   function closeAllDialogs() {
     GUIDES.forEach(function (g) { var a = api(g); if (a && a.dialogOpen()) a.closeDialog(); });
+    if (window.CubeStage2Overlay) window.CubeStage2Overlay.close();
   }
   function applyView(v) {
     setCubeLevel(v.cube, v.level);
@@ -511,6 +513,7 @@
   // Burbuļošanas fāzē ceļveža paša klikšķa apstrāde jau ir notikusi, tāpēc URL
   // atjaunojas uzreiz (sinhroni), un pārlāde nekad nenoķer novecojušu hash.
   document.addEventListener('click', reconcile);
+  document.addEventListener('s2-overlay', reconcile);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setTimeout(reconcile, 0); }, true);
   GUIDES.forEach(function (g) {
     var a = api(g);
